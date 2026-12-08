@@ -6,7 +6,7 @@ mod app;
 #[cfg(target_arch = "wasm32")]
 mod client;
 mod form;
-mod messages;
+pub mod messages;
 mod search;
 
 pub use app::{App, shell};

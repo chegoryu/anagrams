@@ -1,19 +1,38 @@
 # Anagrams
 
-Anagrams for lksh
+Russian anagram search. The page is rendered on the server and hydrated in the browser; matches appear as the search finds them.
 
-# Build
+## Build
 
-Warning: "facil" framework updated and does not work now. Use "facil.iofix" branch to build.
+```
+bazel build //...
+bazel test //...
+bazel run //rust/bin/anagrams_server
+```
 
-To build you need the "facil" framework, please run the following command to get it:
+The server listens on `http://0.0.0.0:3000` and reads `dict.utf8`. `--port 0` asks the OS for a free port.
 
-git clone -b stable https://github.com/boazsegev/facil.io extern/facil.io
+## Search
 
-Then build as usual CMake project:
+`GET /` is the page. `GET /api/search` streams newline-delimited JSON (`Content-Type: application/x-ndjson`).
 
-mkdir build && cd build && cmake .. && make
+| Parameter | Meaning |
+| --- | --- |
+| `q` | Letters to use |
+| `wmin`, `wmax` | How many words a match may contain (default 1..10) |
+| `lmin`, `lmax` | Length of each word (default 1..99) |
+| `with` | Words included in every match; their letters are taken out of `q` |
+| `dups` | Allow the same word more than once |
+| `inc` | Allow matches that do not use every letter |
+| `r` | Shuffle seed |
 
-# Deps:
+```
+{"type":"matches","matches":["кот","кто"]}
+{"type":"finished","found":2,"reason":"exhausted"}
+```
 
-cmake pkg-config build-essential libicu-dev
+`reason` is `exhausted`, `timed_out`, or `limit_reached`. A search runs for at most 5 seconds and returns at most 2000 matches.
+
+## Image
+
+`//images/anagrams_server:push` publishes `ghcr.io/chegoryu/anagrams/server`. The image is Linux: build it on Linux, and run it with `bazel run //images/anagrams_server:dev` (port 3000).

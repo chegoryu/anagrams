@@ -198,7 +198,9 @@ where
     }
 
     fn current_word(&self) -> &[Rank] {
-        self.words.last().expect("there is always a word being built")
+        self.words
+            .last()
+            .expect("there is always a word being built")
     }
 
     fn current_word_mut(&mut self) -> &mut Vec<Rank> {
@@ -421,7 +423,11 @@ mod tests {
             params.seed = seed;
             let matches = find(dictionary, &params);
             assert_eq!(combinations(matches.clone()), expected, "seed {seed}");
-            assert_eq!(find(dictionary, &params), matches, "seed {seed} is unstable");
+            assert_eq!(
+                find(dictionary, &params),
+                matches,
+                "seed {seed} is unstable"
+            );
         }
     }
 
@@ -481,7 +487,9 @@ mod tests {
         assert!(count > 100, "{count}");
 
         let past = Instant::now() - Duration::from_secs(1);
-        let outcome = search(&dictionary, &params, Some(past), |_| ControlFlow::Continue(()));
+        let outcome = search(&dictionary, &params, Some(past), |_| {
+            ControlFlow::Continue(())
+        });
         assert_eq!(outcome, SearchOutcome::TimedOut);
 
         let future = Instant::now() + Duration::from_secs(3600);

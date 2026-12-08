@@ -1,0 +1,79 @@
+load("@bazel_skylib//rules:select_file.bzl", "select_file")
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_shared_library", "rust_test")
+load("@rules_rust_wasm_bindgen//:defs.bzl", "rust_wasm_bindgen")
+
+rust_library(
+    name = "anagrams_app",
+    srcs = [
+        "src/api.rs",
+        "src/app.rs",
+        "src/client.rs",
+        "src/form.rs",
+        "src/lib.rs",
+        "src/messages.rs",
+        "src/search.rs",
+    ],
+    compile_data = ["src/logo.b64"],
+    edition = "2024",
+    proc_macro_deps = all_crate_deps(proc_macro = True),
+    visibility = ["//visibility:public"],
+    deps = all_crate_deps(normal = True) + [
+        "//rust/lib/anagrams",
+    ],
+)
+
+rust_test(
+    name = "anagrams_app_test",
+    size = "small",
+    compile_data = ["src/logo.b64"],
+    crate = ":anagrams_app",
+)
+
+# Browser build. `rust_wasm_bindgen` transitions this to wasm32; the host config skips it.
+rust_shared_library(
+    name = "anagrams_app_wasm",
+    srcs = [
+        "src/api.rs",
+        "src/app.rs",
+        "src/client.rs",
+        "src/form.rs",
+        "src/lib.rs",
+        "src/messages.rs",
+        "src/search.rs",
+    ],
+    compile_data = ["src/logo.b64"],
+    crate_name = "anagrams_app",
+    edition = "2024",
+    proc_macro_deps = all_crate_deps(proc_macro = True),
+    rustc_flags = [
+        "-Copt-level=z",
+        "-Cdebuginfo=0",
+    ],
+    target_compatible_with = ["@platforms//cpu:wasm32"],
+    deps = all_crate_deps(normal = True) + [
+        "//rust/lib/anagrams",
+    ],
+)
+
+rust_wasm_bindgen(
+    name = "pkg",
+    bindgen_flags = ["--no-typescript"],
+    out_name = "anagrams_app",
+    target = "web",
+    wasm_file = ":anagrams_app_wasm",
+)
+
+select_file(
+    name = "pkg_js",
+    srcs = ":pkg",
+    subpath = "pkg/anagrams_app.js",
+    visibility = ["//visibility:public"],
+)
+
+select_file(
+    name = "pkg_wasm",
+    srcs = ":pkg",
+    subpath = "pkg/anagrams_app_bg.wasm",
+    visibility = ["//visibility:public"],
+)

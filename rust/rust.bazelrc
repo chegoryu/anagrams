@@ -10,3 +10,8 @@ common:debug --@rules_rust//rust/settings:extra_rustc_flag=-Copt-level=0
 common --@rules_rust//:clippy_flag=-Dclippy::all
 common --@rules_rust//:clippy_flag=-Dwarnings
 common --@rules_rust//:clippy.toml=//:clippy.toml
+
+# leptos pulls in wasm_split_macros, whose version_stamp proc macro hashes
+# CARGO_MANIFEST_PATH. Cargo sets that variable; rules_rust does not, and the
+# macro only hashes the string. One workspace-wide value is enough.
+common --@rules_rust//rust/settings:extra_rustc_env=CARGO_MANIFEST_PATH=Cargo.toml

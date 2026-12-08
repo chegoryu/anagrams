@@ -377,7 +377,10 @@ mod tests {
             ("x=1", QueryError::UnknownParameter("x".to_owned())),
             ("q=кот&Q=кот", QueryError::UnknownParameter("Q".to_owned())),
             ("q=кот&q=ток", QueryError::DuplicateParameter(param::TEXT)),
-            ("dups&dups", QueryError::DuplicateParameter(param::ALLOW_REPEATS)),
+            (
+                "dups&dups",
+                QueryError::DuplicateParameter(param::ALLOW_REPEATS),
+            ),
             (
                 "wmin=два",
                 QueryError::InvalidNumber {

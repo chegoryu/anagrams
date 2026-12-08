@@ -1,0 +1,117 @@
+load("@crates//:defs.bzl", "all_crate_deps", "crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+rust_library(
+    name = "anagrams_server_lib",
+    srcs = [
+        "src/lib.rs",
+        "src/search_job.rs",
+    ],
+    crate_name = "anagrams_server",
+    edition = "2024",
+    proc_macro_deps = all_crate_deps(proc_macro = True),
+    visibility = ["//visibility:public"],
+    deps = all_crate_deps(normal = True) + [
+        "//rust/lib/anagrams",
+        "//rust/lib/anagrams_app",
+        "//rust/lib/build_info",
+    ],
+)
+
+rust_test(
+    name = "anagrams_server_test",
+    size = "small",
+    crate = ":anagrams_server_lib",
+    # `tower` is a dev-dependency used by the in-crate HTTP tests.
+    deps = crate_deps(["tower"]),
+)
+
+rust_binary(
+    name = "anagrams_server",
+    srcs = ["src/main.rs"],
+    compile_data = [
+        "//rust/lib/anagrams_app:pkg_js",
+        "//rust/lib/anagrams_app:pkg_wasm",
+    ],
+    crate_features = ["embed_assets"],
+    data = ["//:dict.utf8"],
+    edition = "2024",
+    proc_macro_deps = all_crate_deps(proc_macro = True),
+    # `$(execpath)` is rewritten to an absolute path, which `include_bytes!` needs.
+    rustc_env = {
+        "ANAGRAMS_APP_JS": "$(execpath //rust/lib/anagrams_app:pkg_js)",
+        "ANAGRAMS_APP_WASM": "$(execpath //rust/lib/anagrams_app:pkg_wasm)",
+    },
+    visibility = ["//visibility:public"],
+    deps = all_crate_deps(normal = True) + [
+        ":anagrams_server_lib",
+        "//rust/lib/anagrams",
+        "//rust/lib/build_info",
+    ],
+)
+
+rust_test(
+    name = "api_e2e_test",
+    size = "small",
+    srcs = [
+        "tests/api_e2e.rs",
+        "tests/common/mod.rs",
+    ],
+    crate_features = ["e2e"],
+    crate_root = "tests/api_e2e.rs",
+    data = [
+        ":anagrams_server",
+        "//:dict.utf8",
+    ],
+    edition = "2024",
+    env = {
+        "ANAGRAMS_DICT": "$(rootpath //:dict.utf8)",
+        "ANAGRAMS_SERVER": "$(rootpath :anagrams_server)",
+    },
+    proc_macro_deps = all_crate_deps(
+        proc_macro = True,
+        proc_macro_dev = True,
+    ),
+    deps = all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ) + ["//rust/lib/anagrams_app"],
+)
+
+rust_test(
+    name = "browser_e2e_test",
+    size = "small",
+    srcs = [
+        "tests/browser_e2e.rs",
+        "tests/common/mod.rs",
+    ],
+    crate_features = ["e2e"],
+    crate_root = "tests/browser_e2e.rs",
+    data = [
+        "testdata/dict.utf8",
+        ":anagrams_server",
+        "@chrome",
+        "@chromedriver",
+    ],
+    edition = "2024",
+    env = {
+        "ANAGRAMS_DICT": "$(rootpath testdata/dict.utf8)",
+        "ANAGRAMS_SERVER": "$(rootpath :anagrams_server)",
+        "CHROME": "$(rootpath @chrome//:chrome)",
+        "CHROMEDRIVER": "$(rootpath @chromedriver//:chromedriver)",
+    },
+    proc_macro_deps = all_crate_deps(
+        proc_macro = True,
+        proc_macro_dev = True,
+    ),
+    # Chrome needs mach ports and a writable profile, which the sandbox blocks.
+    tags = [
+        "local",
+        "no-sandbox",
+        "requires-network",
+    ],
+    deps = all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ),
+)

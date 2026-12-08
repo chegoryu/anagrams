@@ -86,6 +86,7 @@ impl LetterCounts {
     }
 
     /// Removes `other` from `self`, or returns the letters of `other` that `self` lacks.
+    #[allow(clippy::result_large_err)] // `LetterCounts` is 32 counts; boxing it is not worth it.
     pub fn checked_sub(&self, other: &LetterCounts) -> Result<LetterCounts, LetterCounts> {
         let mut rest = LetterCounts::default();
         let mut missing = LetterCounts::default();
@@ -143,7 +144,9 @@ mod tests {
         assert_eq!(letter('ё'), letter('е'));
         assert_eq!(letter('Ё'), letter('е'));
 
-        for c in [' ', '\t', '\n', ',', '-', '.', ';', ':', '"', '\'', '!', '«', '»', '—'] {
+        for c in [
+            ' ', '\t', '\n', ',', '-', '.', ';', ':', '"', '\'', '!', '«', '»', '—',
+        ] {
             assert_eq!(Symbol::classify(c), Symbol::Separator, "{c:?}");
         }
         for c in ['a', 'Z', '0', '9', 'é', 'ї', 'ў', '中'] {
@@ -176,8 +179,14 @@ mod tests {
     fn test_letter_counts_checked_sub() {
         let of = |text: &str| LetterCounts::of(text.chars().map(letter));
 
-        assert_eq!(of("абракадабра").checked_sub(&of("кадр")), Ok(of("абаабра")));
-        assert_eq!(of("кот").checked_sub(&of("кот")), Ok(LetterCounts::default()));
+        assert_eq!(
+            of("абракадабра").checked_sub(&of("кадр")),
+            Ok(of("абаабра"))
+        );
+        assert_eq!(
+            of("кот").checked_sub(&of("кот")),
+            Ok(LetterCounts::default())
+        );
         assert_eq!(of("кот").checked_sub(&of("котик")), Err(of("ик")));
         assert_eq!(of("кот").checked_sub(&of("ттт")), Err(of("тт")));
     }

@@ -3,6 +3,8 @@
 resolver = "2"
 members = [
     "rust/lib/anagrams",
+    "rust/lib/anagrams_app",
     "rust/lib/build_info",
     "rust/lib/program_version",
+    "rust/bin/anagrams_server",
 ]

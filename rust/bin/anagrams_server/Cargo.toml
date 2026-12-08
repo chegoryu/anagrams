@@ -1,0 +1,38 @@
+[package]
+name = "anagrams_server"
+version = "0.1.0"
+edition = "2024"
+workspace = "../../.."
+
+[features]
+# Enables the browser and API tests that spawn the server binary. Bazel turns it on.
+e2e = []
+# Embeds the WebAssembly bundle into the binary. Bazel turns it on for the server binary.
+embed_assets = []
+
+# The server is native-only. Target-specific dependencies keep them out of the WebAssembly
+# dependency graph that the UI crate shares through this workspace.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+anagrams = { path = "../../lib/anagrams" }
+anagrams_app = { path = "../../lib/anagrams_app" }
+build_info = { path = "../../lib/build_info" }
+
+axum = "0.8.9"
+clap = { version = "4.5.53", features = ["derive"] }
+futures = "0.3.34"
+leptos = { version = "0.8.23", features = ["ssr"] }
+leptos_axum = "0.8.10"
+serde_json = "1.0.157"
+tokio = { version = "1.49.0", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-stream = "0.1.17"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+fantoccini = { version = "0.22", default-features = false }
+futures = "0.3.34"
+hyper-util = { version = "0.1", default-features = false, features = ["client", "client-legacy", "http1", "tokio"] }
+reqwest = { version = "0.12.24", default-features = false, features = ["stream", "rustls-tls"] }
+serde_json = "1.0.157"
+tokio = { version = "1.49.0", features = ["io-util", "macros", "process", "rt-multi-thread", "time"] }
+tower = { version = "0.5.2", features = ["util"] }

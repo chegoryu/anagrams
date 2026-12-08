@@ -1,0 +1,25 @@
+# Marks //rust as a package so rust.MODULE.bazel can be included from MODULE.bazel,
+# and hosts the workspace-wide Rust codestyle tests.
+
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@rules_rust//rust:defs.bzl", "rust_clippy")
+
+RUST_TARGETS = [
+    "//rust/lib/program_version",
+    "//rust/lib/build_info",
+    "//rust/lib/anagrams",
+    "//rust/lib/anagrams_app",
+    "//rust/bin/anagrams_server:anagrams_server_lib",
+    "//rust/bin/anagrams_server",
+]
+
+rust_clippy(
+    name = "clippy",
+    deps = RUST_TARGETS,
+)
+
+build_test(
+    name = "clippy_test",
+    size = "small",
+    targets = [":clippy"],
+)

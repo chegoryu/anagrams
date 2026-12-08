@@ -1,0 +1,49 @@
+name: Docker image
+
+on:
+  push:
+    tags:
+      - "**"
+
+jobs:
+  build-and-push-image:
+    name: Build and push image
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      matrix:
+        include:
+          - target: "//images/anagrams_server:push"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bazel
+        uses: bazel-contrib/setup-bazel@0.9.1
+        with:
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Version
+        id: version
+        shell: bash
+        run: echo "version=$(git describe --tags --dirty --long)" >> "$GITHUB_OUTPUT"
+
+      # push_with_write_manifest builds the image, pushes it to ghcr.io, and (when
+      # BAZEL_OUTPUT_PATH is set) writes the rules_img deploy manifest there.
+      - name: Build and push image
+        shell: bash
+        run: bazel run ${{ matrix.target }} --//bazel/deploy:version=${{ steps.version.outputs.version }} --//bazel/deploy:push_latest=true

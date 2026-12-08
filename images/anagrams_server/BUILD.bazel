@@ -1,0 +1,44 @@
+load("@rules_img//img:image.bzl", "image_manifest")
+load("@rules_img//img:layer.bzl", "image_layer")
+load("//bazel/macros:dev.bzl", "local_dev_image")
+load("//bazel/macros:push.bzl", "push_with_write_manifest")
+
+image_layer(
+    name = "layer",
+    srcs = {
+        "/anagrams_server": "//rust/bin/anagrams_server",
+        "/dict.utf8": "//:dict.utf8",
+    },
+)
+
+image_manifest(
+    name = "image",
+    base = "@distroless_cc",
+    entrypoint = [
+        "/anagrams_server",
+        "--dict",
+        "/dict.utf8",
+    ],
+    layers = [":layer"],
+)
+
+push_with_write_manifest(
+    name = "push",
+    build_settings = {"tag": "//bazel/deploy:version"},
+    image = ":image",
+    registry = "ghcr.io",
+    repository = "chegoryu/anagrams/server",
+    tag_list = ["{{.tag}}"] + select({
+        "//bazel/deploy:push_latest_enabled": ["latest"],
+        "//conditions:default": [],
+    }),
+    visibility = ["//visibility:public"],
+)
+
+local_dev_image(
+    name = "dev",
+    container_name = "anagrams-server-dev",
+    image = ":image",
+    port = "3000:3000",
+    repository = "chegoryu/anagrams/server",
+)

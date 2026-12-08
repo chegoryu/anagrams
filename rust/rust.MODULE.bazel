@@ -26,10 +26,44 @@ crate.from_cargo(
 )
 use_repo(crate, "crates")
 
-# Hermetic headless Chrome and chromedriver for the browser e2e tests.
+# Hermetic Chrome for Testing and chromedriver for the browser e2e tests.
+# The headless shell does not expose a page target chromedriver can attach to.
 wasm_bindgen_deps = use_extension("@rules_rust_wasm_bindgen//:extensions.bzl", "rust_ext")
 use_repo(
     wasm_bindgen_deps,
+    "chrome",
     "chrome_headless_shell",
+    "chrome_headless_shell_linux64",
+    "chrome_headless_shell_mac_arm64",
+    "chrome_headless_shell_mac_x64",
+    "chrome_headless_shell_win32",
+    "chrome_headless_shell_win64",
+    "chrome_linux64",
+    "chrome_mac_arm64",
+    "chrome_mac_x64",
+    "chrome_win32",
+    "chrome_win64",
     "chromedriver",
+    "chromedriver_linux64",
+    "chromedriver_mac_arm64",
+    "chromedriver_mac_x64",
+    "chromedriver_win32",
+    "chromedriver_win64",
+    "firefox",
+    "firefox_linux_aarch64",
+    "firefox_linux_x86_64",
+    "firefox_local",
+    "firefox_mac",
+    "geckodriver",
+    "geckodriver_linux64",
+    "geckodriver_linux_aarch64",
+    "geckodriver_macos",
+    "geckodriver_macos_aarch64",
+    "geckodriver_win64",
+    "rrwbd",
+    "rrwbd__serde_json-1.0.145",
+    "rrwbd__wasm-bindgen-0.2.121",
+    "rrwbd__wasm-bindgen-cli-0.2.121",
+    "rrwbd__wasm-bindgen-test-0.3.71",
+    "safaridriver",
 )
