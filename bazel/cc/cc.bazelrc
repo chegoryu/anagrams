@@ -1,0 +1,7 @@
+# Never autodetect/fall back to a host C++ compiler; only the registered
+# hermetic LLVM toolchain clang is used.
+common --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
+
+# toolchains_llvm injects -stdlib=libc++, which clang reports as unused in every
+# compile-only action; the warning is pure noise.
+common --copt=-Wno-unused-command-line-argument

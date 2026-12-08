@@ -1,0 +1,4 @@
+exports_files([
+    "copy_file.bash",
+    "dev_run.bash",
+])

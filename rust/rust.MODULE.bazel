@@ -1,0 +1,35 @@
+# rules_rust_wasm_bindgen pins its wasm-bindgen CLI (0.2.121 for 0.75.0); the `wasm-bindgen`
+# crate in Cargo.toml must use exactly the same version.
+bazel_dep(name = "rules_rust", version = "0.75.0")
+bazel_dep(name = "rules_rust_wasm_bindgen", version = "0.75.0")
+
+rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
+rust.toolchain(
+    edition = "2024",
+    # Keep to versions listed in rules_rust's known_shas.bzl, otherwise downloads go unverified.
+    # The default extra target triples include wasm32-unknown-unknown for the web UI.
+    versions = ["1.99.1"],
+)
+
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
+crate.from_cargo(
+    name = "crates",
+    cargo_lockfile = "//:Cargo.lock",
+    manifests = ["//:Cargo.toml"],
+    supported_platform_triples = [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-apple-darwin",
+        "x86_64-unknown-linux-gnu",
+        "wasm32-unknown-unknown",
+    ],
+)
+use_repo(crate, "crates")
+
+# Hermetic headless Chrome and chromedriver for the browser e2e tests.
+wasm_bindgen_deps = use_extension("@rules_rust_wasm_bindgen//:extensions.bzl", "rust_ext")
+use_repo(
+    wasm_bindgen_deps,
+    "chrome_headless_shell",
+    "chromedriver",
+)

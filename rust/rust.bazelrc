@@ -1,0 +1,12 @@
+# Always include some debug info.
+common --@rules_rust//rust/settings:extra_rustc_flag=-Cdebuginfo=line-tables-only
+
+# Full debug info in debug builds.
+common:debug --@rules_rust//rust/settings:extra_rustc_flag=-Cdebuginfo=2
+common:debug --@rules_rust//rust/settings:extra_rustc_flag=-Copt-level=0
+
+# Clippy lints. Applied to clippy actions (the //rust:clippy rust_clippy target,
+# wrapped as the //rust:clippy_test bazel test). Harmless for normal rustc builds.
+common --@rules_rust//:clippy_flag=-Dclippy::all
+common --@rules_rust//:clippy_flag=-Dwarnings
+common --@rules_rust//:clippy.toml=//:clippy.toml

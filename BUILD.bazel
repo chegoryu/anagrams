@@ -1,0 +1,14 @@
+exports_files([
+    "Cargo.toml",
+    "Cargo.lock",
+    "clippy.toml",
+    "dict.utf8",
+    # Workspace-root marker: codestyle tests resolve the real source tree from it.
+    "MODULE.bazel",
+])
+
+# `bazel run format` formats all sources (see //tools/format).
+alias(
+    name = "format",
+    actual = "//tools/format",
+)

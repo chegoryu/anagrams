@@ -1,0 +1,7 @@
+bazel_dep(name = "rules_cc", version = "0.2.29")
+
+# Hermetic zero-sysroot clang/LLVM toolchain (static prebuilts, bazeled runtimes).
+# rules_rust links every Rust binary and test through it.
+bazel_dep(name = "llvm", version = "0.8.27")
+
+register_toolchains("@llvm//toolchain:all")

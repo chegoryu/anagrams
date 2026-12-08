@@ -1,0 +1,1 @@
+# Marks //bazel/cc as a package so cc.MODULE.bazel can be included from MODULE.bazel.

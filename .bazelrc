@@ -1,0 +1,67 @@
+# ========== CORE ==========
+
+# External dependencies are fetched from the default Bazel Central Registry
+# (https://bcr.bazel.build) and upstream package endpoints (crates.io,
+# static.rust-lang.org, storage.googleapis.com).
+
+# Give bigger timeouts.
+common --experimental_scale_timeouts=1.5
+common --http_timeout_scaling=1.5
+
+# Local disk cache - used for fast rebuilds across configs.
+common --disk_cache=~/.cache/bazel/disk_cache
+
+# Output test errors to stderr.
+common --test_output=errors
+
+# Warn if a test's timeout is significantly longer than the test's actual execution time.
+common --test_verbose_timeout_warnings
+
+# Use a static value for `PATH` and do not inherit `LD_LIBRARY_PATH`.
+common --incompatible_strict_action_env
+
+# Set default value of `allow_empty` to `False` in `glob()`.
+common --incompatible_disallow_empty_glob
+
+# If a command fails, print out the full command line.
+common --verbose_failures
+
+# ========== language configs ==========
+
+# C/C++ toolchain.
+import %workspace%/bazel/cc/cc.bazelrc
+
+# Rust.
+import %workspace%/rust/rust.bazelrc
+
+# ========== local dev ==========
+
+# Container registry used by //bazel/macros:dev.bzl local_dev_image dev targets.
+build --//bazel/deploy:local_registry=localhost:14524
+
+# Registry container name used by //bazel/macros:dev.bzl local_dev_image dev targets.
+build --//bazel/deploy:local_registry_container=anagrams-local-registry
+
+# ========== release ==========
+
+# Optimized build (frame pointers + debug symbols retained from the defaults).
+common:release --compilation_mode=opt
+
+# ========== debug ==========
+
+# Stream stdout/stderr output from each test in real-time.
+common:debug --test_output=streamed
+
+# Run one test at a time.
+common:debug --test_strategy=exclusive
+
+# Always run tests even if they have cached results.
+common:debug --nocache_test_results
+
+# Debug compilation mode.
+common:debug -c dbg
+
+# ========== MISC ==========
+
+# Try to import user specified settings.
+try-import %workspace%/user.bazelrc

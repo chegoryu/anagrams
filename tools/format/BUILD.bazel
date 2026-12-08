@@ -1,0 +1,19 @@
+load("@aspect_rules_lint//format:defs.bzl", "format_multirun", "format_test")
+
+# `bazel run //tools/format` formats in place; `bazel test //tools/format:format_test` checks.
+format_multirun(
+    name = "format",
+    rust = "@rules_rust//tools/upstream_wrapper:rustfmt",
+    starlark = "@buildifier_prebuilt//:buildifier",
+    visibility = ["//visibility:public"],
+)
+
+format_test(
+    name = "format_test",
+    size = "large",
+    no_sandbox = True,
+    rust = "@rules_rust//tools/upstream_wrapper:rustfmt",
+    starlark = "@buildifier_prebuilt//:buildifier",
+    tags = ["no-sandbox"],
+    workspace = "//:MODULE.bazel",
+)

@@ -1,0 +1,8 @@
+[workspace]
+
+resolver = "2"
+members = [
+    "rust/lib/anagrams",
+    "rust/lib/build_info",
+    "rust/lib/program_version",
+]

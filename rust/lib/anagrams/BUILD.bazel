@@ -1,0 +1,22 @@
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+
+rust_library(
+    name = "anagrams",
+    srcs = [
+        "src/alphabet.rs",
+        "src/dictionary.rs",
+        "src/lib.rs",
+        "src/query.rs",
+        "src/search.rs",
+    ],
+    edition = "2024",
+    visibility = ["//visibility:public"],
+    deps = all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "anagrams_test",
+    size = "small",
+    crate = ":anagrams",
+)

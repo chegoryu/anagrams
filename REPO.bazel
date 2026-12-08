@@ -1,0 +1,8 @@
+"""
+anagrams repository.
+"""
+
+ignore_directories([
+    # Rust build output.
+    "**/target",
+])

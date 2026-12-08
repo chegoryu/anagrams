@@ -1,0 +1,40 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag", "string_flag")
+
+# Global version flag for all deployments.
+# Set via: --//bazel/deploy:version=<version>
+# The make_variable attribute exposes the value as $(VERSION).
+string_flag(
+    name = "version",
+    build_setting_default = "unknown",
+    make_variable = "VERSION",
+    visibility = ["//visibility:public"],
+)
+
+# When true, image pushes also tag the image as "latest".
+# Set via: --//bazel/deploy:push_latest=true
+bool_flag(
+    name = "push_latest",
+    build_setting_default = False,
+    visibility = ["//visibility:public"],
+)
+
+# config_setting for select()-ing on push_latest in BUILD files.
+config_setting(
+    name = "push_latest_enabled",
+    flag_values = {":push_latest": "True"},
+    visibility = ["//visibility:public"],
+)
+
+string_flag(
+    name = "local_registry",
+    build_setting_default = "localhost:14524",
+    make_variable = "LOCAL_REGISTRY",
+    visibility = ["//visibility:public"],
+)
+
+string_flag(
+    name = "local_registry_container",
+    build_setting_default = "anagrams-local-registry",
+    make_variable = "LOCAL_REGISTRY_CONTAINER",
+    visibility = ["//visibility:public"],
+)
